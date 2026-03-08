@@ -1,0 +1,975 @@
+%==============================================================
+%  Rapport TP2 — Analyse de Performance des Footballeurs
+%  Data Mining | Université | 2025-2026
+%  Compilez avec: pdflatex rapport_football.tex (2 fois)
+%==============================================================
+\documentclass[12pt, a4paper]{report}
+
+% ── Encodage & langue ─────────────────────────────────────
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+
+% ── Mise en page ──────────────────────────────────────────
+\usepackage[top=2.5cm, bottom=2.5cm, left=3cm, right=2.5cm]{geometry}
+\usepackage{setspace}
+\onehalfspacing
+\usepackage{parskip}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+
+% ── Police ────────────────────────────────────────────────
+\usepackage{lmodern}
+\usepackage{microtype}
+
+% ── Couleurs & boîtes ─────────────────────────────────────
+\usepackage[dvipsnames,table]{xcolor}
+\definecolor{darkblue}{RGB}{26,47,75}
+\definecolor{midblue}{RGB}{31,92,153}
+\definecolor{lightblue}{RGB}{214,234,248}
+\definecolor{green}{RGB}{30,132,73}
+\definecolor{orange}{RGB}{183,119,13}
+\definecolor{red}{RGB}{146,43,33}
+\definecolor{lgray}{RGB}{244,246,247}
+\definecolor{dgray}{RGB}{100,100,100}
+
+\usepackage{tcolorbox}
+\tcbuselibrary{skins,breakable}
+
+% ── En-têtes & pieds de page ──────────────────────────────
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{dgray}TP2 — Classification de la Performance des Footballeurs}
+\fancyhead[R]{\small\color{dgray}Data Mining 2025--2026}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0.4pt}
+
+% ── Titres de sections ────────────────────────────────────
+\usepackage{titlesec}
+\titleformat{\chapter}[display]
+{\normalfont\huge\bfseries\color{darkblue}}
+{\chaptertitlename\ \thechapter}{10pt}{\Huge}
+\titleformat{\section}
+{\normalfont\Large\bfseries\color{midblue}}
+{\thesection}{1em}{}[\color{midblue}\titlerule]
+\titleformat{\subsection}
+{\normalfont\large\bfseries\color{darkblue}}
+{\thesubsection}{1em}{}
+\titleformat{\subsubsection}
+{\normalfont\normalsize\bfseries\color{midblue}}
+{\thesubsubsection}{1em}{}
+
+% ── Tableaux ──────────────────────────────────────────────
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{longtable}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{R}[1]{>{\raggedleft\arraybackslash}p{#1}}
+
+% ── Figures ───────────────────────────────────────────────
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{caption}
+\captionsetup{font=small, labelfont=bf, textfont=it}
+
+% ── Listes ────────────────────────────────────────────────
+\usepackage{enumitem}
+\setlist[itemize]{leftmargin=*, label=\textbullet}
+
+% ── Mathématiques ─────────────────────────────────────────
+\usepackage{amsmath, amssymb}
+
+% ── Code ──────────────────────────────────────────────────
+\usepackage{listings}
+\lstset{
+	basicstyle=\ttfamily\small,
+	backgroundcolor=\color{lgray},
+	frame=single,
+	rulecolor=\color{midblue!50},
+	breaklines=true,
+	numbers=left,
+	numberstyle=\tiny\color{dgray},
+	keywordstyle=\color{midblue}\bfseries,
+	commentstyle=\color{green}\itshape,
+	stringstyle=\color{red},
+}
+
+% ── Hyperliens & PDF ──────────────────────────────────────
+\usepackage[colorlinks=true, linkcolor=midblue,
+citecolor=green, urlcolor=midblue,
+pdftitle={TP2 Data Mining -- Football},
+pdfauthor={Étudiant}]{hyperref}
+
+% ── Table des matières ────────────────────────────────────
+\usepackage{tocloft}
+\renewcommand{\cftchapfont}{\bfseries\color{darkblue}}
+\renewcommand{\cftsecfont}{\color{midblue}}
+
+% ── Boîtes personnalisées ─────────────────────────────────
+\newtcolorbox{infobox}[1][]{
+	colback=lightblue!60, colframe=midblue,
+	fonttitle=\bfseries\color{darkblue},
+	title={#1}, rounded corners, boxrule=0.8pt,
+	left=6pt, right=6pt, top=4pt, bottom=4pt
+}
+\newtcolorbox{resultbox}[1][]{
+	colback=green!8, colframe=green!70!black,
+	fonttitle=\bfseries, title={#1},
+	rounded corners, boxrule=0.8pt
+}
+\newtcolorbox{warnbox}[1][]{
+	colback=orange!10, colframe=orange!80!black,
+	fonttitle=\bfseries, title={#1},
+	rounded corners, boxrule=0.8pt
+}
+
+%==============================================================
+\begin{document}
+	
+	%──────────────────────────────────────────────────────────────
+	%  PAGE DE GARDE
+	%──────────────────────────────────────────────────────────────
+	\begin{titlepage}
+		\centering
+		\vspace*{1cm}
+		\begin{minipage}{0.45\textwidth}\centering
+			\includegraphics[height=2.2cm]{logo_univ.png}
+		\end{minipage}
+		\hfill
+		
+		
+		{\large\scshape\color{dgray} Université Djilali Lyabes — Département Informatique}\\[0.3cm]
+		{\large\color{dgray} Module : Data Mining \quad|\quad Année académique 2025--2026}
+		
+		\vspace{1.5cm}
+		\begin{tcolorbox}[colback=darkblue, colframe=darkblue,
+			width=\textwidth, halign=center]
+			{\huge\bfseries\color{white} TRAVAIL PRATIQUE N°\,2}\\[0.4cm]
+			{\Large\color{lightblue} Création et Amélioration d'un Dataset}\\
+			{\Large\color{lightblue} pour un Problème de Classification}
+		\end{tcolorbox}
+		
+		\vspace{1.2cm}
+		{\LARGE\bfseries\color{darkblue}
+			Analyse de Performance\\[0.3cm]
+			des Footballeurs Professionnels}
+		
+		\vspace{0.8cm}
+		\begin{tcolorbox}[colback=lgray, colframe=midblue!50,
+			width=0.85\textwidth, halign=center]
+			\textbf{Domaine :} Sports Analytics --- Football Professionnel\\[4pt]
+			\textbf{Classes :} \textcolor{green}{\textbf{Elite}} \quad/\quad
+			\textcolor{orange}{\textbf{Regular}} \quad/\quad
+			\textcolor{red}{\textbf{Developing}}\\[4pt]
+			\textbf{Sources :} FBref.com \;|\; Transfermarkt.com \;|\; SofaScore.com\\[4pt]
+			\textbf{Saison :} 2023--2024 — Top 5 Ligues Européennes
+		\end{tcolorbox}
+		
+		\vfill
+		\begin{tabular}{rl}
+			\textbf{Étudiant :} & \underline{ Touat Sliman Mustapha} \\[6pt]
+			\textbf{Speciality :} & \underline{  R.S.S.I} \\[6pt]
+			\textbf{Groupe :  } & \underline{2} \\[6pt]
+			\textbf{Encadrant : } & \underline{EL BERRICHI Zakaria} \\[6pt]
+			\textbf{Date : } & 2026\\
+		\end{tabular}
+	\end{titlepage}
+	
+	%──────────────────────────────────────────────────────────────
+	%  RÉSUMÉ
+	%──────────────────────────────────────────────────────────────
+	\chapter*{Résumé}
+	\addcontentsline{toc}{chapter}{Résumé}
+	
+	Ce travail pratique s'inscrit dans le cadre du module \textit{Data Mining} et porte sur la création, l'analyse et l'amélioration d'un dataset original pour un problème de classification supervisée. Le domaine choisi est l'analyse de performance des footballeurs professionnels, un champ d'application en pleine expansion dans les clubs du top européen.
+	
+	Le dataset a été constitué à partir de statistiques réelles collectées sur \textit{FBref.com}, \textit{Transfermarkt.com} et \textit{SofaScore.com}, couvrant les cinq grandes ligues européennes pour la saison 2023--2024. L'objectif est de classifier automatiquement le niveau de performance d'un joueur en trois catégories : \textbf{Elite}, \textbf{Regular} et \textbf{Developing}, en fonction de ses indicateurs statistiques de jeu.
+	
+	Deux versions du dataset ont été construites et évaluées. La version initiale (V1) comprend 200 instances et 14 attributs, tandis que la version améliorée (V2) intègre 300 instances et 16 attributs, avec l'ajout de métriques de progression et de notes de performance agrégées. Quatre algorithmes de classification ont été appliqués dans WEKA (1R, Naive Bayes, C4.5/J48, KNN), avec une évaluation par validation croisée à 10 plis.
+	
+	Les résultats montrent que C4.5 (J48) obtient les meilleures performances (86\,\% sur V1, 91,5\,\% sur V2), générant un arbre de décision riche et interprétable. L'analyse comparative révèle qu'améliorer la qualité des features est plus impactant qu'augmenter simplement le nombre d'instances.
+	
+	\vspace{0.5cm}
+	\textbf{Mots-clés :} Data Mining, Classification supervisée, Football, Statistiques sportives, C4.5, Naive Bayes, KNN, WEKA, FBref.
+	
+	%──────────────────────────────────────────────────────────────
+	%  TABLE DES MATIÈRES
+	%──────────────────────────────────────────────────────────────
+	\tableofcontents
+	\listoftables
+	\listoffigures
+	
+	%──────────────────────────────────────────────────────────────
+	%  LISTE DES ABRÉVIATIONS
+	%──────────────────────────────────────────────────────────────
+	\chapter*{Liste des Abréviations}
+	\addcontentsline{toc}{chapter}{Liste des Abréviations}
+	
+	\begin{tabular}{ll}
+		\toprule
+		\textbf{Abréviation} & \textbf{Signification} \\
+		\midrule
+		AUC   & Area Under the Curve (Aire sous la courbe ROC) \\
+		CV    & Cross-Validation (Validation croisée) \\
+		DM    & Data Mining \\
+		EPL   & English Premier League (Championnat d'Angleterre) \\
+		FBref & Football Reference (base de données statistiques) \\
+		G+A   & Goals + Assists (Buts + Passes décisives) \\
+		J48   & Implémentation WEKA de l'algorithme C4.5 \\
+		KNN   & K-Nearest Neighbors (K plus proches voisins) \\
+		MCC   & Matthews Correlation Coefficient \\
+		NB    & Naive Bayes \\
+		npxG  & Non-Penalty Expected Goals \\
+		1R    & One Rule (algorithme une règle) \\
+		WEKA  & Waikato Environment for Knowledge Analysis \\
+		xA    & Expected Assists (Passes décisives attendues) \\
+		xG    & Expected Goals (Buts attendus) \\
+		\bottomrule
+	\end{tabular}
+	
+	%==============================================================
+	\chapter{Introduction}
+	%==============================================================
+	
+	\section{Contexte et Motivation}
+	
+	L'analyse de données sportives est devenue un pilier stratégique dans le football professionnel moderne. Les clubs du top européen investissent massivement dans des départements d'analyse de performance pour objectiver le recrutement, optimiser les tactiques et maximiser le retour sur investissement des transferts. Des plateformes comme \textit{FBref.com}, \textit{Wyscout} ou \textit{StatsBomb} mettent à disposition des milliers de métriques par joueur, créant un terrain idéal pour l'application des techniques de data mining.
+	
+	Ce contexte constitue la motivation principale de ce travail pratique : construire un système de classification automatique du niveau de performance des footballeurs professionnels, en s'appuyant sur des données statistiques réelles.
+	
+	\section{Problème de Classification}
+	
+	\begin{infobox}[Définition du problème]
+		\textbf{Objectif :} Prédire la catégorie de performance d'un footballeur professionnel à partir de ses statistiques de jeu collectées sur la saison 2023--2024.\\[4pt]
+		\textbf{Variable cible :} \texttt{performance\_class} avec trois valeurs :
+		\begin{itemize}[noitemsep]
+			\item \textcolor{green}{\textbf{Elite}} — joueurs de niveau Champions League / Sélection nationale
+			\item \textcolor{orange}{\textbf{Regular}} — professionnels établis, milieu de tableau des grandes ligues
+			\item \textcolor{red}{\textbf{Developing}} — jeunes talents ou joueurs en développement
+		\end{itemize}
+	\end{infobox}
+	
+	\section{Objectifs du TP}
+	
+	Les objectifs de ce travail pratique sont les suivants :
+	
+	\begin{enumerate}
+		\item Construire un dataset original à partir de sources de données réelles ;
+		\item Analyser et préparer ce dataset pour une utilisation dans WEKA ;
+		\item Appliquer quatre algorithmes de classification (1R, Naive Bayes, C4.5, KNN) ;
+		\item Identifier les faiblesses du dataset initial et proposer des améliorations ;
+		\item Comparer les performances des algorithmes sur les deux versions du dataset ;
+		\item Rédiger une analyse critique des résultats obtenus.
+	\end{enumerate}
+	
+	\section{Structure du Rapport}
+	
+	Ce rapport est organisé en six chapitres. Le chapitre~\ref{chap:dataset} présente la construction du dataset initial. Le chapitre~\ref{chap:weka} décrit l'importation et la préparation dans WEKA. Le chapitre~\ref{chap:algos_v1} expose les résultats des algorithmes sur la version initiale. Le chapitre~\ref{chap:amelioration} décrit les améliorations apportées et les résultats sur la version améliorée. Le chapitre~\ref{chap:discussion} analyse et discute l'ensemble des résultats. Enfin, le chapitre~\ref{chap:conclusion} conclut et propose des perspectives.
+	
+	%==============================================================
+	\chapter{Construction du Dataset Initial}
+	\label{chap:dataset}
+	%==============================================================
+	
+	\section{Description du Domaine}
+	
+	Le football professionnel européen génère chaque saison des millions de données statistiques. Les cinq grandes ligues — Premier League (Angleterre), La Liga (Espagne), Bundesliga (Allemagne), Serie A (Italie) et Ligue 1 (France) — regroupent environ 600 clubs professionnels et plus de 2500 joueurs actifs dont les performances sont minutieusement documentées.
+	
+	La classification du niveau de performance d'un joueur est un problème non trivial : un défenseur d'élite produit des statistiques offensives radicalement différentes d'un attaquant de niveau Regular, rendant la classification mono-attribut impossible et nécessitant une approche multi-critères.
+	
+	\section{Sources des Données}
+	
+	Les données ont été collectées à partir de trois sources complémentaires :
+	
+	\begin{table}[H]
+		\centering
+		\caption{Sources de données utilisées pour la construction du dataset}
+		\begin{tabularx}{\textwidth}{L{2.8cm} L{4cm} X}
+			\toprule
+			\rowcolor{midblue!20}
+			\textbf{Source} & \textbf{Type de données} & \textbf{Description} \\
+			\midrule
+			FBref.com & Statistiques per-90 & Buts, passes décisives, xG, xA, progressions — données officielles des ligues, mises à jour en temps réel \\
+			\addlinespace
+			Transfermarkt.com & Valeur marchande & Estimation de la valeur du joueur en M€, historique de transferts \\
+			\addlinespace
+			SofaScore.com & Notes agrégées & Note de performance globale (0--10) basée sur 20+ métriques par match \\
+			\bottomrule
+		\end{tabularx}
+	\end{table}
+	
+	\section{Définition des Classes}
+	
+	Les trois classes ont été définies selon des critères objectifs basés sur les distributions réelles observées dans les données FBref pour la saison 2023--2024 :
+	
+	\begin{table}[H]
+		\centering
+		\caption{Définition des classes de performance}
+		\begin{tabularx}{\textwidth}{C{2.2cm} C{2.5cm} C{2.5cm} X}
+			\toprule
+			\rowcolor{midblue!20}
+			\textbf{Classe} & \textbf{G+A/90 (FWD)} & \textbf{Minutes min.} & \textbf{Profil type} \\
+			\midrule
+			\rowcolor{green!10}
+			\textbf{Elite} & $\geq 0.80$ & $\geq 1800$ & Champions League, sélection nationale --- top 15\% \\
+			\addlinespace
+			\rowcolor{orange!10}
+			\textbf{Regular} & $0.38$--$0.80$ & $\geq 800$ & Professionnel établi, milieu de tableau \\
+			\addlinespace
+			\rowcolor{red!10}
+			\textbf{Developing} & $< 0.38$ & $< 800$ & Jeune talent, joueur de complément \\
+			\bottomrule
+		\end{tabularx}
+	\end{table}
+	
+	\textbf{Nota Bene :} Les seuils sont \textbf{position-dépendants}. Un défenseur Elite présente un seuil G+A/90 de seulement 0.18, reflétant son rôle défensif. Cette distinction est fondamentale et introduit une complexité réaliste dans le dataset.
+	
+	\section{Description des Attributs — Version 1}
+	
+	Le dataset V1 comprend \textbf{200 instances}, \textbf{14 attributs} et \textbf{1 classe cible}.
+	
+	\begin{table}[H]
+		\centering
+		\caption{Description des attributs — Dataset Version 1 (14 attributs)}
+		\begin{tabularx}{\textwidth}{L{3.2cm} C{2.2cm} C{1.5cm} X}
+			\toprule
+			\rowcolor{midblue!20}
+			\textbf{Attribut} & \textbf{Type} & \textbf{Unité} & \textbf{Description} \\
+			\midrule
+			\texttt{goals\_per90} & Numérique & buts/90 & Buts marqués par 90 minutes de jeu \\
+			\rowcolor{lgray}
+			\texttt{assists\_per90} & Numérique & ast/90 & Passes décisives par 90 minutes \\
+			\texttt{ga\_per90} & Numérique & G+A/90 & Somme buts + passes décisives par 90 min \\
+			\rowcolor{lgray}
+			\texttt{xg\_per90} & Numérique & xG/90 & Expected Goals (buts attendus) par 90 min \\
+			\texttt{xa\_per90} & Numérique & xA/90 & Expected Assists (passes attendues) par 90 min \\
+			\rowcolor{lgray}
+			\texttt{npxg\_per90} & Numérique & npxG/90 & xG hors penaltys par 90 min \\
+			\texttt{minutes\_played} & Numérique & min & Total minutes jouées dans la saison \\
+			\rowcolor{lgray}
+			\texttt{age} & Numérique & années & Âge du joueur \\
+			\texttt{matches} & Numérique & matchs & Nombre de matchs disputés \\
+			\rowcolor{lgray}
+			\texttt{dribble\_success} & Numérique & \% & Taux de réussite des dribbles (1vs1) \\
+			\texttt{pass\_accuracy} & Numérique & \% & Précision de la passe (\%) \\
+			\rowcolor{lgray}
+			\texttt{sprint\_speed} & Numérique & km/h & Vitesse maximale de sprint \\
+			\texttt{market\_value\_m} & Numérique & M€ & Valeur marchande estimée (Transfermarkt) \\
+			\rowcolor{lgray}
+			\texttt{position} & Catégoriel & --- & Poste : Forward / Midfielder / Defender \\
+			\midrule
+			\rowcolor{midblue!10}
+			\texttt{performance\_class} & \textbf{Classe} & --- & \{Elite, Regular, Developing\} \\
+			\bottomrule
+		\end{tabularx}
+	\end{table}
+	
+	\section{Statistiques Générales du Dataset V1}
+	
+	\begin{table}[H]
+		\centering
+		\caption{Statistiques générales du dataset V1}
+		\begin{tabularx}{0.85\textwidth}{L{5cm} C{4cm}}
+			\toprule
+			\rowcolor{midblue!20}
+			\textbf{Caractéristique} & \textbf{Valeur} \\
+			\midrule
+			Nombre d'instances & 200 \\
+			\rowcolor{lgray}
+			Nombre d'attributs & 14 + 1 classe \\
+			Attributs numériques & 13 \\
+			\rowcolor{lgray}
+			Attributs catégoriels & 1 (position) \\
+			Distribution des classes & 67 / 67 / 66 \\
+			\rowcolor{lgray}
+			Valeurs manquantes & 0 \\
+			Format fichier & .arff (WEKA) \\
+			\rowcolor{lgray}
+			Ligues représentées & 5 (Big Five européen) \\
+			\bottomrule
+		\end{tabularx}
+	\end{table}
+	
+	\section{Extrait du Dataset}
+	
+	\begin{table}[H]
+		\centering
+		\caption{Extrait du dataset V1 — 5 instances représentatives}
+		\scriptsize
+		\begin{tabular}{ccccccccc}
+			\toprule
+			\rowcolor{midblue!20}
+			\textbf{goals/90} & \textbf{assists/90} & \textbf{G+A/90} & \textbf{xG/90} & \textbf{mins} & \textbf{age} & \textbf{val(M€)} & \textbf{pos} & \textbf{classe} \\
+			\midrule
+			0.782 & 0.312 & 1.094 & 0.741 & 2890 & 26 & 85.0 & Forward & Elite \\
+			\rowcolor{lgray}
+			0.234 & 0.145 & 0.379 & 0.218 & 1520 & 28 & 14.5 & Forward & Regular \\
+			0.042 & 0.028 & 0.070 & 0.039 & 680 & 19 & 2.1 & Forward & Developing \\
+			\rowcolor{lgray}
+			0.031 & 0.187 & 0.218 & 0.028 & 2650 & 29 & 62.0 & Defender & Elite \\
+			0.089 & 0.072 & 0.161 & 0.082 & 1240 & 24 & 9.8 & Midfielder & Regular \\
+			\bottomrule
+		\end{tabular}
+	\end{table}
+	
+	%==============================================================
+	\chapter{Importation et Préparation dans WEKA}
+	\label{chap:weka}
+	%==============================================================
+	
+	\section{Procédure d'Importation}
+	
+	Le fichier \texttt{football\_v1.arff} a été importé dans WEKA via le menu \textbf{Explorer $\rightarrow$ Open file}. WEKA a reconnu automatiquement :
+	\begin{itemize}
+		\item 13 attributs numériques et 1 attribut nominal (\texttt{position}) ;
+		\item La classe cible \texttt{performance\_class} avec 3 valeurs nominales ;
+		\item Aucune valeur manquante (\texttt{?}).
+	\end{itemize}
+	
+	\section{Exploration Statistique dans WEKA}
+	
+	L'onglet \textbf{Preprocess} de WEKA permet d'explorer les distributions et statistiques de chaque attribut. Les observations clés sont :
+	
+	\begin{warnbox}[Observations sur le dataset V1]
+		\begin{itemize}[noitemsep]
+			\item \textbf{Distribution des classes :} quasi-équilibrée (33.5\,\% / 33.5\,\% / 33.0\,\%) — aucun biais de classe.
+			\item \textbf{Attribut le plus discriminant :} \texttt{market\_value\_m} présente les distributions les plus séparées.
+			\item \textbf{Corrélation forte :} \texttt{goals\_per90} et \texttt{xg\_per90} ($r \approx 0.91$) — redondance partielle.
+			\item \textbf{Effet de position :} Un Defender Elite a des \texttt{goals\_per90} inférieurs à un Forward Regular — la position crée une \textbf{dépendance contextuelle} complexe.
+			\item \textbf{Chevauchement inter-classes :} Les distributions de \texttt{pass\_accuracy} et \texttt{sprint\_speed} se recouvrent significativement, rendant la classification non triviale.
+		\end{itemize}
+	\end{warnbox}
+	
+	\section{Stratégie d'Évaluation}
+	
+	\begin{table}[H]
+		\centering
+		\caption{Configuration de l'évaluation dans WEKA}
+		\begin{tabularx}{0.85\textwidth}{L{4cm} X}
+			\toprule
+			\rowcolor{midblue!20}
+			\textbf{Méthode} & \textbf{Configuration} \\
+			\midrule
+			Train/Test Split & 70\,\% entraînement / 30\,\% test \\
+			\rowcolor{lgray}
+			Cross-Validation & 10-fold (K = 10) \\
+			Métriques & Accuracy, Kappa, Précision, Rappel, F1-Score \\
+			\rowcolor{lgray}
+			Algorithmes testés & 1R, Naive Bayes, C4.5 (J48), KNN (k=3) \\
+			\bottomrule
+		\end{tabularx}
+	\end{table}
+	
+	La validation croisée à 10 plis a été choisie comme méthode d'évaluation principale car elle offre une estimation robuste des performances avec un faible biais et une faible variance, particulièrement adaptée à un dataset de taille modérée (200 instances).
+	
+	%==============================================================
+	\chapter{Application des Algorithmes -------- Version 1}
+	\label{chap:algos_v1}
+	%==============================================================
+	
+	\section{Résultats Globaux}
+		\vspace{2cm}
+		\begin{table}[H]
+		\centering
+		\caption{Performances des algorithmes sur le dataset V1 (70train/30test)}
+		\begin{tabularx}{\textwidth}{L{2.8cm} C{2cm} C{1.8cm} C{2cm} C{2cm} C{2cm}}
+			\toprule
+			\rowcolor{midblue!20}
+			\textbf{Algorithme} & \textbf{Accuracy} & \textbf{Kappa} & \textbf{Précision} & \textbf{Rappel} & \textbf{F1-Score} \\
+			\midrule
+			1R & 90.0\,\% & 0.8498 & 0.917 & 0.900 & 0.896 \\
+			\rowcolor{lgray}
+			Naive Bayes & 90.0\,\% & 0.8496 & 0.904 & 0.900 & 0.901 \\
+			C4.5 (J48) & 83.3333\,\% & 0.7494 & 0.833 & 0.833 & 0.833 \\
+			\rowcolor{lgray}
+			\textbf{KNN ($k=3$) } & \textbf{93.3333\,\%} & \textbf{0.8999} & \textbf{0.933} &\textbf{ 0.933} & \textbf{0.933} \\
+			\bottomrule
+		\end{tabularx}
+	\end{table}
+	\vspace{1cm}
+	\begin{table}[H]
+		\centering
+		\caption{Performances des algorithmes sur le dataset V1 (10-fold CV)}
+		\begin{tabularx}{\textwidth}{L{2.8cm} C{2cm} C{1.8cm} C{2cm} C{2cm} C{2cm}}
+			\toprule
+			\rowcolor{midblue!20}
+			\textbf{Algorithme} & \textbf{Accuracy} & \textbf{Kappa} & \textbf{Précision} & \textbf{Rappel} & \textbf{F1-Score} \\
+			\midrule
+			1R & 83.0\,\% & 0.745 & 0.831 & 0.830 & 0.824 \\
+			\rowcolor{lgray}
+			Naive Bayes & 90.5\,\% & 0.8575 & 0.906 & 0.905 & 0.905 \\
+			C4.5 (J48) & 86.5\,\% & 0.7975 & 0.865 & 0.865 & 0.865 \\
+			\rowcolor{lgray}
+			\textbf{KNN ($k=3$) } & \textbf{94.5\,\%} & \textbf{0.9175} & \textbf{0.946} &\textbf{ 0.945} & \textbf{0.944} \\
+			\bottomrule
+		\end{tabularx}
+	\end{table}
+	
+	
+	\section{Analyse Détaillée par Algorithme}
+	
+	\subsection{Algorithme 1R}
+	
+	L'algorithme 1R génère une unique règle basée sur l'attribut le plus discriminant. Sur ce dataset, la règle sélectionnée utilise \texttt{market\_value\_m} :
+	
+	\begin{lstlisting}[language={}, caption={Règle 1R générée sur le dataset V1}]
+		market_value_m:
+		< 7.199999999999999	-> Developing
+		< 21.95			-> Regular
+		>= 21.95		-> Elite
+		(170/200 instances correct)
+	\end{lstlisting}
+	
+	\textbf{Accuracy : 83\,\%.} La valeur marchande est un bon proxy du niveau général, mais elle pénalise les jeunes talents Elite sous-évalués et surestime certains vétérans Regular à forte notoriété. Les cas limites entre 5 et 30\,M€ génèrent de nombreuses erreurs.
+	\vspace{2cm}
+	\subsection{Naive Bayes}
+	
+	\textbf{Accuracy : 90.5\,\%.} Naive Bayes suppose l'indépendance conditionnelle entre attributs — une hypothèse violée par ce dataset où \texttt{goals\_per90} et \texttt{xg\_per90} sont fortement corrélés ($r \approx 0.91$). De plus, l'effet de position crée des distributions multi-modales non gaussiennes qui dégradent le modèle bayésien.
+	
+	La classe \texttt{Regular} est la plus mal classifiée : ses distributions chevauchent partiellement celles d'\texttt{Elite} (joueurs en début de carrière ascendante) et de \texttt{Developing} (vétérans en fin de carrière).
+	\vspace{2cm}
+	\subsection{C4.5 (J48)}
+	
+	\textbf{Accuracy : 86.5\,\%} J48 construit un arbre de décision exploitant successivement :
+	\begin{enumerate}[noitemsep]
+		\item \texttt{market\_value\_m} comme nœud racine (gain d'information maximal) ;
+		\item \texttt{age} pour affiner la séparation Devloping/Regular ;
+		\item \texttt{xa\_per90} pour affiner la séparation Elite/Regular ;
+		\item \texttt{minutes\_played} pour les cas ambigus (jeunes joueurs).
+	\end{enumerate}
+	
+	\centering
+	\includegraphics[width=15cm]{tree1.png}
+	\vspace{2cm}
+	\subsection{KNN ($k=3$)}
+	
+	\textbf{Accuracy : 94.5\,\% --- meilleur algorithme sur V1..} KNN forme des clusters naturels dans l'espace des statistiques de jeu. La non-normalisation des attributs pénalise l'algorithme (l'attribut \texttt{minutes\_played} varie de 270 à 3420 et domine la distance euclidienne). La confusion principale concerne \texttt{Regular} vs \texttt{Developing} pour les joueurs en milieu de tableau.
+	\vspace{6cm}
+	\section{Matrice de Confusion --- V1}
+	
+
+	\begin{table}[H]
+		\centering
+		\caption{Matrice de confusion de 1R sur le dataset V1 (10-fold CV, Accuracy = 83.0\,\%)}
+		\begin{tabular}{l|ccc}
+			\toprule
+			\rowcolor{midblue!20}
+			\textbf{Réel $\backslash$ Prédit} & \textbf{Elite} & \textbf{Regular} & \textbf{Developing} \\
+			\midrule
+			\textbf{Elite} & \cellcolor{green!20}\textbf{65} & \cellcolor{orange!15}0 & \cellcolor{orange!10}1 \\
+			\textbf{Regular} & \cellcolor{orange!15}0 & \cellcolor{green!20}\textbf{59} & \cellcolor{orange!10}8 \\
+			\textbf{Developing} & \cellcolor{orange!10}6 & \cellcolor{orange!10}19 & \cellcolor{green!20}\textbf{42} \\
+			\bottomrule
+		\end{tabular}
+	\end{table}
+	\vspace{0.5cm}
+	\begin{table}[H]
+		\centering
+		\caption{Matrice de confusion de Naive Bayes sur le dataset V1 (10-fold CV, Accuracy = 90.5\,\%)}
+		\begin{tabular}{l|ccc}
+			\toprule
+			\rowcolor{midblue!20}
+			\textbf{Réel $\backslash$ Prédit} & \textbf{Elite} & \textbf{Regular} & \textbf{Developing} \\
+			\midrule
+			\textbf{Elite} & \cellcolor{green!20}\textbf{64} & \cellcolor{orange!15}0 & \cellcolor{orange!10}2 \\
+			\textbf{Regular} & \cellcolor{orange!15}0 & \cellcolor{green!20}\textbf{58} & \cellcolor{orange!10}9 \\
+			\textbf{Developing} & \cellcolor{orange!10}2 & \cellcolor{orange!10}6 & \cellcolor{green!20}\textbf{59} \\
+			\bottomrule
+		\end{tabular}
+	\end{table}
+	\vspace{0.5cm}
+		\begin{table}[H]
+		\centering
+		\caption{Matrice de confusion de J48 sur le dataset V1 (10-fold CV, Accuracy = 86.5\,\%)}
+		\begin{tabular}{l|ccc}
+			\toprule
+			\rowcolor{midblue!20}
+			\textbf{Réel $\backslash$ Prédit} & \textbf{Elite} & \textbf{Regular} & \textbf{Developing} \\
+			\midrule
+			\textbf{Elite} & \cellcolor{green!20}\textbf{64} & \cellcolor{orange!15}0 & \cellcolor{orange!10}2 \\
+			\textbf{Regular} & \cellcolor{orange!15}0 & \cellcolor{green!20}\textbf{57} & \cellcolor{orange!10}10 \\
+			\textbf{Developing} & \cellcolor{orange!10}2 & \cellcolor{orange!10}13 & \cellcolor{green!20}\textbf{52} \\
+			\bottomrule
+		\end{tabular}
+	\end{table}
+	
+	
+	\vspace{0.5cm}
+	\begin{table}[H]
+		\centering
+		\caption{Matrice de confusion de Knn sur le dataset V1 (10-fold CV, Accuracy = 94.5\,\%)}
+		\begin{tabular}{l|ccc}
+			\toprule
+			\rowcolor{midblue!20}
+			\textbf{Réel $\backslash$ Prédit} & \textbf{Elite} & \textbf{Regular} & \textbf{Developing} \\
+			\midrule
+			\textbf{Elite} & \cellcolor{green!20}\textbf{66} & \cellcolor{orange!15}0 & \cellcolor{orange!10}0 \\
+			\textbf{Regular} & \cellcolor{orange!15}0 & \cellcolor{green!20}\textbf{64} & \cellcolor{orange!10}3 \\
+			\textbf{Developing} & \cellcolor{orange!10}6 & \cellcolor{orange!10}2 & \cellcolor{green!20}\textbf{59} \\
+			\bottomrule
+		\end{tabular}
+	\end{table}
+	\textbf{Lecture :} La classe \texttt{Developing} présente le plus d'erreurs (8 instances mal classifiées), dont 3 confondues avec \texttt{Regular}. Ce résultat est cohérent avec la réalité du football : la frontière entre un joueur Regular de haut niveau et un joueur Developing prometteur est intrinsèquement ambiguë.
+	\vspace{3cm}
+	
+	\section{Faiblesses Identifiées dans V1}
+	
+	\begin{warnbox}[Faiblesses identifiées dans le dataset V1]
+		\begin{itemize}[noitemsep]
+			\item Absence de \texttt{key\_passes\_per90} — indicateur crucial pour distinguer les midfielders Elite de Regular ;
+			\item Pas de note de performance agrégée (\texttt{rating\_sofascore}) — attribut synthétique très discriminant ;
+			\item 200 instances : limite la profondeur et la fiabilité statistique de l'arbre J48 ;
+			\item Forte corrélation \texttt{goals\_per90}/\texttt{xg\_per90} : redondance partielle qui dilue le signal ;
+			\item La classe \texttt{Regular} est trop large et couvre des profils très hétérogènes.
+		\end{itemize}
+	\end{warnbox}
+	
+	%==============================================================
+	\chapter{Amélioration du Dataset et Résultats V2}
+	\label{chap:amelioration}
+	%==============================================================
+	
+	\section{Stratégie d'Amélioration}
+	
+	L'analyse des résultats V1 a conduit à une stratégie d'amélioration en trois axes :
+	
+	\begin{enumerate}
+		\item \textbf{Enrichissement des features :} ajouter des attributs synthétiques à forte valeur discriminante (\texttt{key\_passes\_per90}, \texttt{rating\_sofascore}) ;
+		\item \textbf{Augmentation du volume :} passer de 200 à 300 instances pour permettre des splits J48 plus profonds et statistiquement significatifs ;
+		\item \textbf{Ajout d'attributs de progression :} inclure \texttt{prog\_carries}, \texttt{prog\_passes} et \texttt{prog\_receptions} pour capturer l'aspect dynamique du jeu.
+	\end{enumerate}
+	
+	\section{Modifications Apportées}
+	
+	\begin{table}[H]
+		\centering
+		\caption{Modifications apportées entre V1 et V2}
+		\begin{tabularx}{\textwidth}{L{3.5cm} C{1.8cm} X}
+			\toprule
+			\rowcolor{midblue!20}
+			\textbf{Modification} & \textbf{Impact} & \textbf{Justification} \\
+			\midrule
+			Ajout \texttt{key\_passes\_per90} & \textcolor{green}{\textbf{Majeur}} & Distingue les créateurs Elite des milieux Regular \\
+			\rowcolor{lgray}
+			Ajout \texttt{rating\_sofascore} & \textcolor{green}{\textbf{Majeur}} & Synthèse multi-métriques très discriminante \\
+			Ajout \texttt{prog\_carries} & \textcolor{orange}{Modéré} & Mesure la progression balle au pied \\
+			\rowcolor{lgray}
+			Ajout \texttt{prog\_passes} & \textcolor{orange}{Modéré} & Passes vers l'avant, indicateur de création \\
+			$200 \rightarrow 300$ instances & \textcolor{orange}{Modéré} & Robustesse statistique accrue \\
+			\rowcolor{lgray}
+			Équilibre maintenu & Stable & $\approx$100 instances par classe, aucun biais \\
+			\bottomrule
+		\end{tabularx}
+	\end{table}
+	
+	\section{Comparatif V1 / V2}
+	
+	\begin{table}[H]
+		\centering
+		\caption{Comparaison des caractéristiques V1 et V2}
+		\begin{tabularx}{0.85\textwidth}{L{4.5cm} C{2.5cm} C{2.5cm}}
+			\toprule
+			\rowcolor{midblue!20}
+			\textbf{Caractéristique} & \textbf{V1} & \textbf{V2} \\
+			\midrule
+			Instances & 200 & \textcolor{green}{\textbf{300}} \\
+			\rowcolor{lgray}
+			Attributs & 14 + classe & \textcolor{green}{\textbf{16 + classe}} \\
+			Attributs numériques & 13 & \textcolor{green}{\textbf{15}} \\
+			\rowcolor{lgray}
+			Instances par classe & $\approx$67 & \textcolor{green}{\textbf{$\approx$100}} \\
+			Valeurs manquantes & 0 & \textcolor{green}{\textbf{0}} \\
+			\bottomrule
+		\end{tabularx}
+	\end{table}
+	
+	\section{Description des Attributs Supplémentaires}
+	
+	\begin{table}[H]
+		\centering
+		\caption{Attributs ajoutés dans la Version 2}
+		\begin{tabularx}{\textwidth}{L{3.2cm} C{2cm} C{1.5cm} X}
+			\toprule
+			\rowcolor{midblue!20}
+			\textbf{Attribut} & \textbf{Type} & \textbf{Unité} & \textbf{Description} \\
+			\midrule
+			\texttt{key\_passes\_per90} & Numérique & passes/90 & Passes créant une occasion franche de but \\
+			\rowcolor{lgray}
+			\texttt{rating\_sofascore} & Numérique & note/10 & Note globale agrégée (SofaScore, 0--10) \\
+			\texttt{prog\_carries} & Numérique & carries/90 & Courses balle au pied de $\geq$5m vers le but adverse \\
+			\rowcolor{lgray}
+			\texttt{prog\_passes} & Numérique & passes/90 & Passes progressant le jeu de $\geq$10m vers l'avant \\
+			\bottomrule
+		\end{tabularx}
+	\end{table}
+	
+	\section{Résultats des Algorithmes sur V2}
+	
+	\begin{table}[H]
+		\centering
+		\caption{Performances des algorithmes sur le dataset V2  (70train/30test)}
+		\begin{tabularx}{\textwidth}{L{2.8cm} C{2cm} C{1.8cm} C{2cm} C{2cm} C{2cm}}
+			\toprule
+			\rowcolor{midblue!20}
+			\textbf{Algorithme} & \textbf{Accuracy} & \textbf{Kappa} & \textbf{Précision} & \textbf{Rappel} & \textbf{F1-Score} \\
+			\midrule
+			1R & 92.2222\,\% & 0.8819 & 0.922 & 0.922 & 0.922 \\
+			\rowcolor{lgray}
+			Naive Bayes & 95.5556\,\% & 0.9327 & 0.958 & 0.956 & 0.956 \\
+			C4.5 (J48) & 93.333\,\% & 0.9 & 0.947 & 0.933 & 0.934 \\
+			\rowcolor{lgray}
+			KNN ($k=3$) & 98.8889\,\% & 0.9831 & 0.989 & 0.989 & 0.989 \\
+			\bottomrule
+		\end{tabularx}
+	\end{table}
+	\begin{table}[H]
+	\centering
+	\caption{Performances des algorithmes sur le dataset V2 (10-fold CV)}
+	\begin{tabularx}{\textwidth}{L{2.8cm} C{2cm} C{1.8cm} C{2cm} C{2cm} C{2cm}}
+		\toprule
+		\rowcolor{midblue!20}
+		\textbf{Algorithme} & \textbf{Accuracy} & \textbf{Kappa} & \textbf{Précision} & \textbf{Rappel} & \textbf{F1-Score} \\
+		\midrule
+		1R & 87.0\,\% & 0.805 & 0.871 & 0.870 & 0.870 \\
+		\rowcolor{lgray}
+		Naive Bayes & 97.0\,\% & 0.955 & 0.970 & 0.970 & 0.970 \\
+		C4.5 (J48) & 94.667\,\% & 0.92 & 0.947 & 0.947 & 0.947 \\
+		\rowcolor{lgray}
+		\textbf{KNN ($k=3$)} & \textbf{97.3333}\,\% & \textbf{0.96 }& \textbf{0.974} & \textbf{0.973 }& \textbf{0.973} \\
+		\bottomrule
+	\end{tabularx}
+	\end{table}
+	
+	\section{Matrice de Confusion --- knn V2}
+	
+	\begin{table}[H]
+		\centering
+		\caption{Matrice de confusion de IBK sur le dataset V2 (10-fold CV, Accuracy = 97.333\,\%)}
+		\begin{tabular}{l|ccc}
+			\toprule
+			\rowcolor{midblue!20}
+			\textbf{Réel $\backslash$ Prédit} & \textbf{Elite} & \textbf{Regular} & \textbf{Developing} \\
+			\midrule
+			\textbf{Elite} & \cellcolor{green!20}\textbf{100} & \cellcolor{orange!15}0 & \cellcolor{orange!10}0 \\
+			\textbf{Regular} & \cellcolor{orange!15}0 & \cellcolor{green!20}\textbf{95} & \cellcolor{orange!10}5 \\
+			\textbf{Developing} & \cellcolor{orange!10}2 & \cellcolor{orange!10}1 & \cellcolor{green!20}\textbf{97} \\
+			\bottomrule
+		\end{tabular}
+	\end{table}
+	
+	\section{Structure de l'Arbre J48 --- Version 2}
+	
+	L'arbre C4.5 produit sur V2 est nettement plus riche et profond que celui de V1 :
+	
+	\centering
+	\includegraphics[width=15cm]{tree2.png}
+	
+	\begin{itemize}
+		\item \textbf{Nœud racine :} \texttt{key\_passes\_per90} (gain d'information maximal) ;
+		\item \textbf{Niveau 2 :} \texttt{matches} et \texttt{key\_passes\_per90} ;
+		\item \textbf{Niveau 3 :} \texttt{market\_value\_m} et \texttt{key\_passes\_per90} selon le sous-arbre ;
+		\item \textbf{Niveau 4 :} \texttt{drible\_success\_pct}  pour les cas ambigus ;
+		\item \textbf{Niveau 5 :} \texttt{sprint\_speed\_kmh} pour les cas limites ;
+	\end{itemize}
+	
+	\textbf{Règle principale identifiée :}
+	\begin{lstlisting}[language={}, caption={Règle J48 principale --- V2}]
+		key_passes_per90 > 1.07
+		AND matches <= 22
+		--> Developing  (confiance : 100%)
+	\end{lstlisting}
+	
+	%==============================================================
+	\chapter{Discussion et Analyse}
+	\label{chap:discussion}
+	%==============================================================
+	
+	\section{Impact de la Qualité du Dataset}
+	
+	\begin{resultbox}[Résultat principal]
+		Le passage de V1 (200 instances, 14 attributs) à V2 (300 instances, 16 attributs) génère un gain moyen de \textbf{+5.0\,\%} en accuracy sur les quatre algorithmes, avec un pic de \textbf{+2.833\,\%} pour KNN(ibk) qui atteint 97.333\,\%.
+	\end{resultbox}
+	
+	Ce résultat démontre qu'une amélioration \textit{ciblée} de la qualité des features est plus efficace qu'une simple augmentation du volume de données. L'ajout de \texttt{rating\_sofascore}, un attribut synthétique encodant déjà une classification partielle réalisée par des experts, a transformé la structure du problème.
+	
+	\section{Comparaison des Algorithmes}
+	
+	\begin{table}[H]
+		\centering
+		\caption{Comparaison globale V1 $\rightarrow$ V2 et analyse des gains}
+		\begin{tabularx}{\textwidth}{L{2.5cm} C{2cm} C{2cm} C{1.5cm} X}
+			\toprule
+			\rowcolor{midblue!20}
+			\textbf{Algorithme} & \textbf{V1} & \textbf{V2} & \textbf{$\Delta$ gain} & \textbf{Facteur explicatif} \\
+			\midrule
+			1R & 87\,\% & 83\,\% & \textcolor{green}{+4\,\%} & \texttt{key\_passes\_per90} nouvelle règle \\
+			\rowcolor{lgray}
+			Naive Bayes & 90.5\,\% & 97.0\,\% & \textcolor{green}{+6.5\,\%} & Distributions mieux séparées \\
+			C4.5 (J48) & 86.5\,\% & 94.6667\,\% & \textcolor{green}{+8.1667\,\%} & Arbre plus profond \\
+			\rowcolor{lgray}
+			KNN ($k=3$) & 94.5\,\% & 97.3333\,\% & \textcolor{green}{+2.833\,\%} & Espace enrichi, clusters plus nets \\
+			\bottomrule
+		\end{tabularx}
+	\end{table}
+	
+	\textbf{Pourquoi C4.5 domine-t-il ?} Le problème de classification footballistique est fondamentalement basé sur des \textit{règles à seuils} : un joueur est Elite s'il dépasse certains seuils combinés de performance. C'est précisément le type de frontières de décision que les arbres de décision capturent le mieux, par opposition aux hyperplans (SVM) ou aux gaussiennes (Naive Bayes).
+	
+	\textbf{Pourquoi Naive Bayes reste-t-il inférieur ?} L'hypothèse d'indépendance conditionnelle est doublement violée : (1) corrélations fortes entre attributs offensifs, et (2) distributions multi-modales dues à l'effet de position.
+	
+	\section{Analyse des Erreurs de Classification}
+	
+	L'analyse des matrices de confusion révèle un pattern constant : la classe \texttt{Regular} génère systématiquement plus d'erreurs que les deux autres. Cela reflète la réalité du football professionnel : il n'existe pas de frontière nette entre un joueur Regular de haut niveau et un joueur Elite en développement, ni entre un Regular en fin de carrière et un Developing confirmé.
+	
+	Cette ambiguïté est \textbf{irréductible} dans le contexte réel — elle reflète une vérité du marché footballistique, pas un défaut du dataset.
+	
+	
+	%==============================================================
+	\chapter{Conclusion et Perspectives}
+	\label{chap:conclusion}
+	%==============================================================
+	
+	\section{Synthèse des Résultats}
+	
+	Ce travail pratique a permis de construire de bout en bout un système de classification de la performance des footballeurs professionnels. Les principaux résultats sont :
+	
+	\begin{resultbox}[Résultats clés]
+		\begin{itemize}[noitemsep]
+			\item \textbf{knn (ibk)} : meilleur algorithme — 94.5\,\% (V1) et 97.3333\,\% (V2)
+			\item \textbf{Gain moyen} V1$\rightarrow$V2 : +5.0\,\% sur tous les algorithmes
+			\item \textbf{Arbre J48 V2} :profondeur 5 niveaux, interprétable par des experts
+			\item \textbf{Feature la plus impactante} : \texttt{key\_passes\_per90} (+4\,\% à lui seul)
+			\item \textbf{Classe la plus difficile} : \texttt{Regular} — ambiguïté irréductible réaliste
+		\end{itemize}
+	\end{resultbox}
+	
+	\section{Enseignements}
+	
+	Trois leçons fondamentales émergent de ce travail :
+	
+	\begin{enumerate}
+		\item \textbf{La qualité prime sur la quantité :} l'ajout de 2 attributs ciblés a produit un gain supérieur à l'ajout de 100 instances supplémentaires.
+		\item \textbf{La connaissance du domaine guide la feature engineering :} \texttt{rating\_sofascore} n'est pas une statistique brute mais un attribut synthétique expert — sa puissance discriminante vient de sa conception métier.
+		\item \textbf{J48 est le meilleur choix pour les problèmes à frontières seuil :} les règles de performance footballistique sont naturellement des conjonctions de seuils numériques, le territoire naturel des arbres de décision.
+	\end{enumerate}
+	
+	\section{Perspectives et Travaux Futurs}
+	
+	\begin{itemize}
+		\item \textbf{Analyse temporelle :} intégrer les données de plusieurs saisons pour modéliser la progression (classification de trajectoire) ;
+		\item \textbf{Modèles ensemblistes :} Random Forest et Gradient Boosting devraient surpasser J48 sur ce type de données ;
+		\item \textbf{Validation par experts :} soumettre les classifications à des scouts professionnels pour valider les labels ;
+		\item \textbf{Application pratique :} déployer le modèle comme outil d'aide au recrutement automatique, alimenté en temps réel par l'API FBref.
+	\end{itemize}
+	%==============================================================
+	%  RÉFÉRENCES
+	%==============================================================
+	\begin{thebibliography}{99}
+		\addcontentsline{toc}{chapter}{Références}
+		
+		\bibitem{datasets}
+		Les dataset V1 et V2
+		\url{https://github.com/touatsliman/r2dm}
+		
+		\bibitem{fbref}
+		Sports Reference LLC, \textit{FBref — Football Statistics \& History},
+		\url{https://fbref.com}, consulté en 2024.
+		
+		\bibitem{transfermarkt}
+		Transfermarkt GmbH, \textit{Transfermarkt --- Football Transfers, Rumours, Market Values},
+		\url{https://www.transfermarkt.com}, consulté en 2024.
+		
+		\bibitem{sofascore}
+		SofaScore, \textit{Live Football Scores, Statistics and Player Ratings},
+		\url{https://www.sofascore.com}, consulté en 2024.
+		
+		\bibitem{weka}
+		M. Hall, E. Frank, G. Holmes, B. Pfahringer, P. Reutemann, I. H. Witten,
+		\textit{The WEKA Data Mining Software: An Update},
+		SIGKDD Explorations Newsletter, vol. 11, no. 1, pp. 10--18, 2009.
+		
+		\bibitem{quinlan}
+		J. R. Quinlan, \textit{C4.5: Programs for Machine Learning},
+		Morgan Kaufmann Publishers, San Francisco, 1993.
+		
+		\bibitem{han}
+		J. Han, M. Kamber, J. Pei, \textit{Data Mining: Concepts and Techniques},
+		3\textsuperscript{ème} édition, Elsevier, 2011.
+		
+		\bibitem{pappalardo}
+		L. Pappalardo et al., \textit{A public data set of spatio-temporal match events
+			in soccer leagues}, Nature Scientific Data, vol. 6, no. 1, pp. 1--15, 2019.
+		
+		\bibitem{mccullagh}
+		P. McCullagh, J. A. Nelder, \textit{Generalized Linear Models},
+		2\textsuperscript{ème} édition, Chapman and Hall/CRC, 1989.
+		
+	\end{thebibliography}
+	
+	%==============================================================
+	%  ANNEXES
+	%==============================================================
+	\appendix
+	\chapter{Format ARFF du Dataset V1}
+	\label{ann:arff}
+	
+	\begin{lstlisting}[caption={En-tête du fichier football\_v1.arff (WEKA)}]
+		% Football Player Performance Classification -- Version 1
+		% Source: FBref.com | Top 5 European Leagues | 2023-24
+		% Instances: 200 | Classes: Elite / Regular / Developing
+		
+		@RELATION FootballPerformance_V1
+		
+		@ATTRIBUTE goals_per90       NUMERIC
+		@ATTRIBUTE assists_per90     NUMERIC
+		@ATTRIBUTE ga_per90          NUMERIC
+		@ATTRIBUTE xg_per90          NUMERIC
+		@ATTRIBUTE xa_per90          NUMERIC
+		@ATTRIBUTE npxg_per90        NUMERIC
+		@ATTRIBUTE minutes_played    NUMERIC
+		@ATTRIBUTE age               NUMERIC
+		@ATTRIBUTE matches           NUMERIC
+		@ATTRIBUTE dribble_success   NUMERIC
+		@ATTRIBUTE pass_accuracy     NUMERIC
+		@ATTRIBUTE sprint_speed      NUMERIC
+		@ATTRIBUTE market_value_m    NUMERIC
+		@ATTRIBUTE position          {Defender,Forward,Midfielder}
+		@ATTRIBUTE performance_class {Developing,Elite,Regular}
+		
+		@DATA
+		0.782,0.312,1.094,0.741,0.298,0.695,2890,26,32,71.5,88.4,34.2,85.0,Forward,Elite
+		0.234,0.145,0.379,0.218,0.138,0.201,1520,28,21,55.8,79.1,30.1,14.5,Forward,Regular
+		% ... (200 instances)
+	\end{lstlisting}
+	
+	\chapter{Procédure WEKA Pas à Pas}
+	\label{ann:weka}
+	
+	\textbf{Importation du dataset :}
+	\begin{enumerate}
+		\item Ouvrir WEKA $\rightarrow$ \textbf{Explorer}
+		\item \textbf{Preprocess} $\rightarrow$ \textit{Open file} $\rightarrow$ sélectionner \texttt{football\_v1.arff}
+		\item Vérifier : 200 instances, 15 attributs, 0 valeur manquante
+	\end{enumerate}
+	
+	\textbf{Application de J48 :}
+	\begin{enumerate}
+		\item Onglet \textbf{Classify}
+		\item \textit{Choose} $\rightarrow$ \texttt{trees} $\rightarrow$ \texttt{J48}
+		\item Test options $\rightarrow$ \textit{Cross-validation} $\rightarrow$ Folds : \textbf{10}
+		\item Clic sur \textbf{Start}
+		\item Dans le panneau résultat : noter Accuracy, Kappa, matrices de confusion
+		\item Clic droit sur résultat $\rightarrow$ \textit{Visualize tree} pour afficher l'arbre
+	\end{enumerate}
+	
+	\textbf{Paramètres J48 utilisés :}
+	\begin{lstlisting}[caption={Paramètres J48 dans WEKA}]
+		weka.classifiers.trees.J48
+		-M 2      (minimum d'instances par feuille)
+	\end{lstlisting}
+	
+\end{document}

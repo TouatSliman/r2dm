@@ -1,0 +1,29 @@
+\babel@toc {french}{}\relax 
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {2.1}{\ignorespaces Sources de données utilisées pour la construction du dataset}}{8}{table.caption.3}%
+\contentsline {table}{\numberline {2.2}{\ignorespaces Définition des classes de performance}}{9}{table.caption.4}%
+\contentsline {table}{\numberline {2.3}{\ignorespaces Description des attributs — Dataset Version 1 (14 attributs)}}{10}{table.caption.5}%
+\contentsline {table}{\numberline {2.4}{\ignorespaces Statistiques générales du dataset V1}}{10}{table.caption.6}%
+\contentsline {table}{\numberline {2.5}{\ignorespaces Extrait du dataset V1 — 5 instances représentatives}}{11}{table.caption.7}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {3.1}{\ignorespaces Configuration de l'évaluation dans WEKA}}{13}{table.caption.8}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {4.1}{\ignorespaces Performances des algorithmes sur le dataset V1 (70train/30test)}}{14}{table.caption.9}%
+\contentsline {table}{\numberline {4.2}{\ignorespaces Performances des algorithmes sur le dataset V1 (10-fold CV)}}{14}{table.caption.10}%
+\contentsline {table}{\numberline {4.3}{\ignorespaces Matrice de confusion de 1R sur le dataset V1 (10-fold CV, Accuracy = 83.0\,\%)}}{17}{table.caption.11}%
+\contentsline {table}{\numberline {4.4}{\ignorespaces Matrice de confusion de Naive Bayes sur le dataset V1 (10-fold CV, Accuracy = 90.5\,\%)}}{17}{table.caption.12}%
+\contentsline {table}{\numberline {4.5}{\ignorespaces Matrice de confusion de J48 sur le dataset V1 (10-fold CV, Accuracy = 86.5\,\%)}}{17}{table.caption.13}%
+\contentsline {table}{\numberline {4.6}{\ignorespaces Matrice de confusion de Knn sur le dataset V1 (10-fold CV, Accuracy = 94.5\,\%)}}{17}{table.caption.14}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {5.1}{\ignorespaces Modifications apportées entre V1 et V2}}{20}{table.caption.15}%
+\contentsline {table}{\numberline {5.2}{\ignorespaces Comparaison des caractéristiques V1 et V2}}{20}{table.caption.16}%
+\contentsline {table}{\numberline {5.3}{\ignorespaces Attributs ajoutés dans la Version 2}}{21}{table.caption.17}%
+\contentsline {table}{\numberline {5.4}{\ignorespaces Performances des algorithmes sur le dataset V2 (70train/30test)}}{21}{table.caption.18}%
+\contentsline {table}{\numberline {5.5}{\ignorespaces Performances des algorithmes sur le dataset V2 (10-fold CV)}}{21}{table.caption.19}%
+\contentsline {table}{\numberline {5.6}{\ignorespaces Matrice de confusion de IBK sur le dataset V2 (10-fold CV, Accuracy = 97.333\,\%)}}{22}{table.caption.20}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {6.1}{\ignorespaces Comparaison globale V1 $\rightarrow $ V2 et analyse des gains}}{23}{table.caption.21}%
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
